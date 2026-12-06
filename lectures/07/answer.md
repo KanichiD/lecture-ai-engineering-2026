@@ -4,33 +4,94 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "ViUGuAuVGZr3M5rOjdYeXB0JTR2TFVdsZfFalmfvEOc="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID" = "us.amazon.nova-lite-v1:0"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E1D9Q12ZG28D03
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T03:58:36.606000+00:00 2026/12/06/[$LATEST]75abf62ccf9a469386e31b440c882c95 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T03:58:38.625000+00:00 2026/12/06/[$LATEST]75abf62ccf9a469386e31b440c882c95 Bedrock response: {"output": {"message": {"content": [{"text": "はい、松尾研（まつお けん）は日本の映像作家、映画監督、脚本家として知られています。特に、短編映画やインディペンデント映画の分野で活躍しており、独特の視点とスタイルで注目を集めています。\n\n松尾研の作品は、しばしば日常生活の中の些細な瞬間や人間関係を丁寧に描写し、観る人に深い印象を残すことが多いです。また、彼の映像作品には独特の美学や哲学が反映されており、視覚的な表現や音楽、ナラティブの要素を巧みに融合させています。\n\n彼の主な作品には、短編映画や音楽ビデオ、広告などの分野での制作が多く、様々な映画祭で上映や受賞を果たしています。\n\n具体的な作品や詳細な情報については、最新の映画データベースや映画関連のウェブサイトをチェックすると良いでしょう。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 9, "outputTokens": 214, "totalTokens": 223, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T03:58:38.628000+00:00 2026/12/06/[$LATEST]75abf62ccf9a469386e31b440c882c95 REPORT RequestId: 2747d5c2-47ab-4675-a222-d1fa8498c03f    Duration: 3820.79 ms    Billed Duration: 4156 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 334.92 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：回答としては自然ではあるが、松尾研という映画監督は調べたところ存在せず、完全に偽の情報をこたえていることが分かった。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- 取り組んだレベル：基礎
+- やったこと：STEP5で行った、ログからわかることをまとめました。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+動作：日時2026-12-06T03:58:38.625000+00:00
+公開範囲：誰でもURLにアクセスができるが、ログインはできない。terraform.tfvars の allowed_emails に列挙されたアドレスだけログインすることができる。ログインをしたものだけがチャットAPIを使うことができる。
+構成；画面の配信：aws_cloudfront_distribution.website と aws_cloudfront_origin_access_control.website
+画面のファイルの保存：aws_s3_bucket.website
+利用者の認証：aws_cognito_user_pool.chatbot と aws_cognito_user.allowed
+APIの入り口:aws_api_gateway_rest_api.chatbot、aws_api_gateway_resource.chat、/chat のMethod・Stage
+アプリの処理：aws_lambda_function.chat
+回答の生成：Lambda内の bedrock_client.converse() が aws_cognito_user_pool.chatbot ではなく、lambda.tf のIAMポリシー経由でBedrockを呼び出す
+ログ：Lambda実行時に自動作成される /aws/lambda/<関数名> のロググループ
+月額；入力トークン1million当たりUSD0.06出力トークン1million当たりUSD0.24 
+月あたり２万回質問すると仮定する。
+インプットは１０、アウトプットは200トークンを使用すると考える。
+月額0.972ドル
+- AI ツールを使った箇所と、自分で確かめた範囲：構成を調べるのに使いました。それ以外は自分で確かめました。
+- 気づき・疑問：インプットとアウトプットの使用トークン数には大きな差があることに気が付きました。
 
 ### 実装 の記録
 
